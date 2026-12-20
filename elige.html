@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AutoClientes.ai — ¿Qué tipo de negocio tienes?</title>
+<title>AutoClientes.ai — Auditoría de inventario para tiendas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,7 @@
   h1 { font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 10px; }
   .sub { font-size: 14px; color: rgba(255,255,255,0.5); text-align: center; margin-bottom: 40px; line-height: 1.6; }
 
-  .cards { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 420px; }
+  .cards { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 420px; margin-bottom: 28px; }
 
   .card {
     display: flex; align-items: center; gap: 20px;
@@ -34,8 +34,7 @@
     cursor: pointer;
   }
   .card:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
-  .card.clinica:hover { border-color: var(--teal); background: rgba(14,165,160,0.08); }
-  .card.pyme:hover { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+  .card.tienda:hover { border-color: var(--teal); background: rgba(14,165,160,0.08); }
 
   .card-icon { font-size: 36px; flex-shrink: 0; }
   .card-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
@@ -55,10 +54,20 @@
     </div>
   </div>
 
-  <h1>¿Qué tipo de negocio tiene?</h1>
-  <p class="sub">Le mostramos cómo funcionaría<br>Catalina en su caso concreto.</p>
+  <h1>Auditoría de inventario para tiendas</h1>
+  <p class="sub">Caducidades, productos parados y reposición.<br>Para tiendas de alimentación y droguería.</p>
 
   <div class="cards">
+    <a href="https://autoclientes.canal-ia.com/tiendas.html" class="card tienda">
+      <div class="card-icon">🛒</div>
+      <div>
+        <div class="card-title">Tienda de alimentación o droguería</div>
+        <div class="card-desc">Descubra qué producto se le queda parado o caduca.</div>
+      </div>
+      <div class="card-arrow">→</div>
+    </a>
+
+    <!-- PAUSADO (dic 2026): foco en una sola línea. Para reactivar, quitar los comentarios.
     <a href="https://autoclientes.canal-ia.com" class="card clinica">
       <div class="card-icon">🏥</div>
       <div>
@@ -76,9 +85,10 @@
       </div>
       <div class="card-arrow">→</div>
     </a>
+    -->
   </div>
 
-  <a href="https://wa.me/34711584462?text=Hola%2C%20quiero%20saber%20más%20sobre%20AutoClientes.ai"
+  <a href="https://wa.me/34711584462?text=Hola%2C%20tengo%20una%20tienda%20y%20quiero%20informaci%C3%B3n%20sobre%20la%20auditor%C3%ADa%20de%20caducidades"
      target="_blank"
      style="display:inline-flex;align-items:center;gap:10px;background:#25D366;color:white;padding:14px 28px;border-radius:100px;text-decoration:none;font-weight:600;font-size:15px;margin-bottom:24px;">
     💬 Escribir por WhatsApp
