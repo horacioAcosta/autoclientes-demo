@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demo: aviso de reposición — AutoClientes.ai</title>
+<meta name="description" content="Pruebe cómo funciona el aviso de reposición con un inventario de ejemplo. Datos ficticios, no se guarda nada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg: #0a0a1a; --surface: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.08); --teal: #0EA5A0; --gold: #C9A84C; --muted: rgba(255,255,255,0.55); }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: white; line-height: 1.6; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 64px; }
+
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+  .logo img { width: 44px; height: 44px; border-radius: 10px; }
+  .logo-text { font-size: 18px; font-weight: 700; }
+  .logo-sub { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--teal); border: 1px solid rgba(14,165,160,.35); background: rgba(14,165,160,.1); padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; }
+  h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin-bottom: 14px; }
+  h1 span { color: var(--teal); }
+  .lead { color: var(--muted); font-size: 1.02rem; margin-bottom: 36px; }
+
+  h2 { font-size: 1.1rem; font-weight: 700; margin: 40px 0 14px; }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+  .box ul { list-style: none; }
+  .box li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .93rem; display: flex; gap: 10px; }
+  .box li:last-child { border-bottom: none; }
+  .box li::before { content: "✓"; color: var(--teal); flex-shrink: 0; }
+
+  .steps { display: grid; gap: 12px; }
+  .step { display: flex; gap: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
+  .num { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--teal); color: var(--teal); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; }
+  .step h3 { font-size: .95rem; margin-bottom: 2px; }
+  .step p { font-size: .85rem; color: var(--muted); }
+
+  .offer { border-color: rgba(201,168,76,.35); background: rgba(201,168,76,.06); }
+  .offer strong { color: var(--gold); }
+  .offer p { font-size: .93rem; margin-bottom: 8px; }
+  .offer p:last-child { margin-bottom: 0; color: var(--muted); font-size: .85rem; }
+
+  .cta { text-align: center; margin-top: 44px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: #25D366; color: white; padding: 14px 30px; border-radius: 100px; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .alt { margin-top: 14px; font-size: .88rem; color: var(--muted); }
+  .alt a { color: white; }
+  .note { margin-top: 10px; font-size: .78rem; color: rgba(255,255,255,0.4); }
+
+  .footer { margin-top: 56px; font-size: 12px; color: rgba(255,255,255,0.3); text-align: center; }
+  .footer a { color: rgba(255,255,255,0.45); }
+  @media (max-width: 560px) { h1 { font-size: 1.6rem; } }
+
+  .tbl { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .tbl th { text-align: left; font-weight: 600; color: var(--muted); font-size: .72rem; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+  .tbl td { padding: 6px 4px; border-bottom: 1px solid var(--border); }
+  .tbl input { width: 58px; background: rgba(255,255,255,.07); border: 1px solid var(--border); color: white; border-radius: 8px; padding: 5px 6px; font: inherit; }
+  .tbl input:focus { outline: 1px solid var(--teal); }
+  .tblwrap { overflow-x: auto; }
+  .tag { font-size: .7rem; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .t-pedir { background: rgba(201,168,76,.18); color: var(--gold); }
+  .t-cad { background: rgba(239,68,68,.18); color: #f87171; }
+  .t-par { background: rgba(255,255,255,.1); color: var(--muted); }
+  .t-ok { color: rgba(255,255,255,.25); }
+  .res { display: grid; gap: 12px; }
+  .res .box h3 { font-size: .92rem; margin-bottom: 8px; }
+  .res .box li { display: block; padding-left: 14px; position: relative; }
+  .res .box li::before { content: "•"; position: absolute; left: 0; }
+  .res .empty { color: var(--muted); font-size: .85rem; }
+  .btn2 { display: inline-block; margin-top: 10px; background: transparent; color: var(--teal); border: 1px solid rgba(14,165,160,.5); padding: 8px 16px; border-radius: 100px; font: inherit; font-size: .85rem; cursor: pointer; }
+  .mail { background: white; color: #222; border-radius: 12px; padding: 18px 20px; font-family: Arial, sans-serif; font-size: 14px; }
+  .mail h4 { font-size: 15px; margin-bottom: 4px; }
+  .mail p { color: #555; margin-bottom: 8px; }
+  .mail ul { padding-left: 18px; margin-bottom: 8px; list-style: disc; }
+  .mail li { padding: 1px 0; display: list-item; border: 0; font-size: 14px; }
+  .mail li::before { content: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="logo">
+    <img src="/canal-ia-logo.png" alt="canal.IA">
+    <div>
+      <div class="logo-text">AutoClientes.ai</div>
+      <div class="logo-sub">by canal.IA</div>
+    </div>
+  </div>
+
+  <span class="badge">DEMO · DATOS FICTICIOS</span>
+  <h1>Pruebe el <span>aviso de reposición</span></h1>
+  <p class="lead">Este es un inventario de ejemplo. Cambie las cantidades de stock y vea cómo se actualiza el aviso al momento. No se guarda nada ni se pide ningún dato.</p>
+
+  <h2>1. Su inventario (de ejemplo)</h2>
+  <div class="box tblwrap">
+    <table class="tbl">
+      <thead><tr><th>Producto</th><th>Stock</th><th>Mínimo</th><th>Ventas/sem.</th><th>Caduca en</th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </div>
+
+  <h2>2. El aviso que recibiría</h2>
+  <div class="res" id="res"></div>
+  <button class="btn2" id="vermail" type="button">Ver cómo llegaría por email</button>
+  <div id="mail" style="display:none; margin-top:14px;"></div>
+
+  <h2>Cómo se pone en marcha</h2>
+  <div class="box offer">
+    <p>Se parte de <strong>su inventario real</strong> (un listado del TPV o un Excel) y se fijan los mínimos juntos. El aviso le llega por email.</p>
+    <p>Solo usa datos de producto, nunca datos personales de clientes.</p>
+  </div>
+
+  <div class="cta">
+    <a class="btn" target="_blank" rel="noopener"
+       href="https://wa.me/34711584462?text=Hola%2C%20he%20probado%20la%20demo%20del%20aviso%20de%20reposici%C3%B3n%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n">
+      💬 Escribir por WhatsApp
+    </a>
+    <p class="alt">o por email: <a href="mailto:contacto@canal-ia.com?subject=Aviso%20autom%C3%A1tico%20de%20reposici%C3%B3n">contacto@canal-ia.com</a></p>
+    <p class="note">Le responde Catalina, asistente de inteligencia artificial: le hará unas preguntas sobre su tienda y Horacio le contactará por email o WhatsApp.</p>
+  </div>
+
+  <div class="footer">autoclientes.canal-ia.com · by canal.IA · <a href="/reposicion.html">Más información</a> · <a href="/privacidad-pymes.html">Privacidad</a></div>
+</div>
+
+<script>
+var DATOS = [
+  {n:"Leche entera 1L", s:24, m:36, v:40, d:85},
+  {n:"Aceite de girasol 1L", s:12, m:20, v:15, d:255},
+  {n:"Yogur natural pack 4", s:10, m:20, v:25, d:10},
+  {n:"Pan de molde", s:8, m:10, v:14, d:6},
+  {n:"Zumo de naranja 1L", s:7, m:18, v:20, d:16},
+  {n:"Mermelada de fresa 350g", s:16, m:6, v:2, d:19},
+  {n:"Cacao soluble 1kg", s:11, m:5, v:1, d:52},
+  {n:"Lejía 2L", s:6, m:12, v:9, d:null},
+  {n:"Papel higiénico 12 rollos", s:5, m:15, v:18, d:null},
+  {n:"Detergente ropa 3L", s:14, m:10, v:6, d:null},
+  {n:"Fregasuelos 1.5L", s:22, m:8, v:1, d:null},
+  {n:"Ambientador spray", s:30, m:6, v:0, d:null}
+];
+
+function analizar(items) {
+  var pedir = [], cad = [], par = [];
+  items.forEach(function (p, i) {
+    var est = null;
+    if (p.s < p.m) { pedir.push({n: p.n, q: Math.max(0, 2 * p.m - p.s), s: p.s, m: p.m}); est = "pedir"; }
+    if (p.d !== null && p.d >= 0 && p.d <= 30) {
+      var sobran = Math.max(0, p.s - Math.floor(p.v * p.d / 7));
+      if (sobran > 0) { cad.push({n: p.n, d: p.d, sobran: sobran}); est = est || "cad"; }
+    }
+    if (p.v <= 1 && p.s > p.m) { par.push({n: p.n, s: p.s, v: p.v}); est = est || "par"; }
+    p.est = est;
+  });
+  return {pedir: pedir, cad: cad, par: par};
+}
+
+function pintarFilas() {
+  var tb = document.getElementById("filas");
+  tb.innerHTML = "";
+  DATOS.forEach(function (p, i) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td>' + p.n + '<div id="tag' + i + '" style="margin-top:3px"></div></td>' +
+      '<td><input type="number" min="0" value="' + p.s + '" data-i="' + i + '" data-k="s"></td>' +
+      '<td><input type="number" min="0" value="' + p.m + '" data-i="' + i + '" data-k="m"></td>' +
+      '<td><input type="number" min="0" value="' + p.v + '" data-i="' + i + '" data-k="v"></td>' +
+      '<td>' + (p.d === null ? "—" : p.d + " d") + '</td>';
+    tb.appendChild(tr);
+  });
+}
+
+function lista(titulo, filas) {
+  var h = '<div class="box"><h3>' + titulo + '</h3>';
+  h += filas.length ? '<ul>' + filas.map(function (f) { return '<li>' + f + '</li>'; }).join("") + '</ul>' : '<p class="empty">Nada que avisar.</p>';
+  return h + '</div>';
+}
+
+var TAGS = {pedir: '<span class="tag t-pedir">pedir</span>', cad: '<span class="tag t-cad">caduca</span>', par: '<span class="tag t-par">parado</span>'};
+var ultimo = null;
+
+function actualizar() {
+  var r = analizar(DATOS);
+  ultimo = r;
+  DATOS.forEach(function (p, i) { document.getElementById("tag" + i).innerHTML = p.est ? TAGS[p.est] : '<span class="t-ok">ok</span>'; });
+  document.getElementById("res").innerHTML =
+    lista("Conviene pedir (por debajo del mínimo)", r.pedir.map(function (x) { return "<strong>" + x.n + "</strong>: quedan " + x.s + " (mínimo " + x.m + "). Sugerido pedir " + x.q; })) +
+    lista("Caducan pronto y puede que no se vendan", r.cad.map(function (x) { return "<strong>" + x.n + "</strong>: caduca en " + x.d + " días y es previsible que sobren " + x.sobran; })) +
+    lista("Parados (casi no se venden)", r.par.map(function (x) { return "<strong>" + x.n + "</strong>: " + x.s + " en stock y " + x.v + " ventas por semana"; }));
+  if (document.getElementById("mail").style.display !== "none") pintarMail();
+}
+
+function pintarMail() {
+  var r = ultimo;
+  function ul(a, f) { return a.length ? "<ul>" + a.map(function (x) { return "<li>" + f(x) + "</li>"; }).join("") + "</ul>" : "<p>—</p>"; }
+  document.getElementById("mail").innerHTML = '<div class="mail"><h4>Aviso de reposición</h4><p>Resumen automático de su inventario. Usted decide qué pedir.</p>' +
+    "<p><strong>Conviene pedir</strong></p>" + ul(r.pedir, function (x) { return x.n + ": pedir " + x.q; }) +
+    "<p><strong>Caducan pronto</strong></p>" + ul(r.cad, function (x) { return x.n + " (" + x.d + " días, pueden sobrar " + x.sobran + ")"; }) +
+    "<p><strong>Parados</strong></p>" + ul(r.par, function (x) { return x.n + " (" + x.v + " ventas/semana)"; }) + "</div>";
+}
+
+document.addEventListener("input", function (e) {
+  var t = e.target;
+  if (t.tagName === "INPUT" && t.dataset.i !== undefined) {
+    var v = parseInt(t.value, 10);
+    DATOS[+t.dataset.i][t.dataset.k] = isNaN(v) || v < 0 ? 0 : v;
+    actualizar();
+  }
+});
+document.getElementById("vermail").addEventListener("click", function () {
+  var m = document.getElementById("mail");
+  var abierto = m.style.display !== "none";
+  m.style.display = abierto ? "none" : "block";
+  this.textContent = abierto ? "Ver cómo llegaría por email" : "Ocultar el email";
+  if (!abierto) pintarMail();
+});
+pintarFilas();
+actualizar();
+</script>
+</body>
+</html>
