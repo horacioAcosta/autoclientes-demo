@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demo: aviso de reposición — AutoClientes.ai</title>
+<meta name="description" content="Pruebe cómo funciona el aviso de reposición con un inventario de ejemplo y hable con Catalina. Datos ficticios, no se guarda nada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink:#0b1226; --muted:#5b6478; --line:#e4e8f0; --bg:#f5f7fb; --card:#fff; --teal:#0891b2; --teal-d:#0e7490; --teal-l:#ecf8fb;
+          --red:#dc3545; --red-l:#fdecee; --amber:#d97706; --amber-l:#fff4e0; --slate:#475569; --slate-l:#eef1f6; --green:#16a34a; }
+  body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased; }
+  .top { background:var(--card); border-bottom:1px solid var(--line); }
+  .top-in { max-width:1120px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand img { width:36px; height:36px; border-radius:9px; background:#0b1226; }
+  .brand b { font-size:16px; font-weight:700; display:block; line-height:1.1; }
+  .brand small { font-size:11px; color:var(--muted); }
+  .chip-demo { font-size:11px; font-weight:700; letter-spacing:.06em; color:var(--teal-d); background:var(--teal-l); border:1px solid #bfe6ee; padding:5px 12px; border-radius:20px; white-space:nowrap; }
+  .wrap { max-width:1120px; margin:0 auto; padding:34px 20px 70px; }
+  h1 { font-size:2.1rem; font-weight:800; line-height:1.2; letter-spacing:-.02em; margin-bottom:10px; }
+  h1 span { color:var(--teal); }
+  .lead { color:var(--muted); max-width:700px; margin-bottom:22px; }
+  .pasos { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px; }
+  .paso { display:flex; align-items:center; gap:9px; font-size:.86rem; font-weight:500; background:var(--card); border:1px solid var(--line); border-radius:100px; padding:7px 16px 7px 8px; }
+  .paso i { font-style:normal; width:24px; height:24px; border-radius:50%; background:var(--teal); color:#fff; font-size:.76rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .grid { display:grid; grid-template-columns:1.2fr 1fr; gap:22px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 1px 2px rgba(11,18,38,.04); }
+  .card-h { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 20px; border-bottom:1px solid var(--line); }
+  .card-h h2 { font-size:1rem; font-weight:700; }
+  .card-h small { color:var(--muted); font-size:.8rem; }
+  .reset { font:inherit; font-size:.8rem; color:var(--teal-d); background:none; border:1px solid #bfe6ee; border-radius:100px; padding:5px 14px; cursor:pointer; }
+  .reset:hover { background:var(--teal-l); }
+  /* inventario */
+  .th, .row { display:grid; grid-template-columns:minmax(0,1.7fr) 84px 84px 84px 64px; gap:8px; align-items:center; padding:10px 20px; }
+  .th { font-size:.7rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); background:#fafbfd; border-bottom:1px solid var(--line); }
+  .row { border-bottom:1px solid var(--line); border-left:4px solid transparent; font-size:.9rem; }
+  .row:last-child { border-bottom:0; border-radius:0 0 16px 16px; }
+  .row.pedir { border-left-color:var(--amber); background:#fffaf0; }
+  .row.cad { border-left-color:var(--red); background:#fff7f8; }
+  .row.par { border-left-color:var(--slate); background:#f8f9fc; }
+  .nom { font-weight:600; }
+  .tags { display:flex; gap:5px; margin-top:3px; min-height:20px; }
+  .tag { font-size:.68rem; font-weight:700; padding:2px 9px; border-radius:20px; }
+  .t-pedir { background:var(--amber-l); color:var(--amber); } .t-cad { background:var(--red-l); color:var(--red); } .t-par { background:var(--slate-l); color:var(--slate); } .t-ok { color:var(--green); background:#e9f8ef; }
+  .row input { width:100%; border:1px solid var(--line); border-radius:9px; padding:7px 8px; font:inherit; font-size:.9rem; text-align:center; background:#fff; color:var(--ink); }
+  .row input:focus { outline:2px solid #9bd8e6; border-color:var(--teal); }
+  .cad-td { text-align:center; color:var(--muted); font-size:.88rem; }
+  /* resultados */
+  .col { display:grid; gap:18px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .kpi b { display:block; font-size:1.9rem; font-weight:800; line-height:1; letter-spacing:-.02em; }
+  .kpi span { font-size:.78rem; color:var(--muted); font-weight:500; }
+  .kpi.a b { color:var(--amber); } .kpi.r b { color:var(--red); } .kpi.s b { color:var(--slate); }
+  .lst { padding:14px 20px 16px; }
+  .lst h3 { font-size:.9rem; font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .lst ul { list-style:none; }
+  .lst li { font-size:.86rem; padding:7px 0; border-top:1px solid var(--line); color:#2a3350; }
+  .lst li:first-child { border-top:0; }
+  .lst .empty { font-size:.84rem; color:var(--muted); }
+  .btn2 { font:inherit; font-size:.86rem; font-weight:600; color:var(--teal-d); background:var(--card); border:1px solid #bfe6ee; border-radius:100px; padding:9px 18px; cursor:pointer; justify-self:start; }
+  .btn2:hover { background:var(--teal-l); }
+  .mail { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; font-family:Arial,Helvetica,sans-serif; font-size:14px; color:#222; }
+  .mail h4 { font-size:16px; margin-bottom:4px; } .mail p { color:#555; margin-bottom:8px; } .mail ul { padding-left:18px; margin-bottom:8px; }
+  /* catalina */
+  .cat { margin-top:26px; }
+  .cat-h { display:flex; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--line); }
+  .av { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#0891b2,#6366f1); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:1.05rem; flex-shrink:0; }
+  .cat-h b { display:block; font-size:.98rem; line-height:1.2; } .cat-h small { color:var(--muted); font-size:.8rem; }
+  .msgs { padding:18px 20px; display:flex; flex-direction:column; gap:10px; min-height:170px; max-height:420px; overflow-y:auto; background:#fbfcfe; }
+  .m { max-width:82%; padding:10px 14px; border-radius:16px; font-size:.92rem; white-space:pre-line; }
+  .m.c { background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px; align-self:flex-start; }
+  .m.u { background:var(--teal); color:#fff; border-bottom-right-radius:4px; align-self:flex-end; }
+  .m.c a.wa { display:inline-block; margin-top:8px; background:#25D366; color:#fff; text-decoration:none; font-weight:600; padding:8px 16px; border-radius:100px; font-size:.88rem; }
+  .typing { display:inline-flex; gap:4px; padding:12px 14px; } .typing i { width:7px; height:7px; border-radius:50%; background:#aab3c5; animation:b 1s infinite; } .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes b { 0%,60%,100%{transform:translateY(0);opacity:.5} 30%{transform:translateY(-4px);opacity:1} }
+  .qs { padding:14px 20px 16px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:8px; }
+  .q { font:inherit; font-size:.86rem; color:var(--teal-d); background:var(--teal-l); border:1px solid #bfe6ee; border-radius:100px; padding:8px 15px; cursor:pointer; }
+  .q:hover { background:#d9f0f6; } .q.main { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .inp { display:flex; gap:8px; padding:0 20px 12px; }
+  .inp input { flex:1; min-width:0; font:inherit; font-size:.92rem; border:1px solid var(--line); border-radius:100px; padding:11px 18px; background:#fff; color:var(--ink); }
+  .inp input:focus { outline:2px solid #9bd8e6; border-color:var(--teal); }
+  .inp button { font:inherit; font-weight:600; font-size:.9rem; background:var(--teal); color:#fff; border:0; border-radius:100px; padding:0 22px; cursor:pointer; }
+  .inp button:disabled { opacity:.5; cursor:default; }
+  .aviso { font-size:.76rem; color:var(--muted); padding:0 20px 14px; }
+  /* cta */
+  .cta { margin-top:34px; text-align:center; }
+  .btn { display:inline-flex; align-items:center; gap:10px; background:#25D366; color:#fff; padding:14px 30px; border-radius:100px; text-decoration:none; font-weight:600; font-size:15px; }
+  .alt { margin-top:12px; font-size:.88rem; color:var(--muted); } .alt a { color:var(--teal-d); }
+  .note { margin-top:8px; font-size:.78rem; color:var(--muted); }
+  .footer { margin-top:44px; font-size:12px; color:var(--muted); text-align:center; } .footer a { color:var(--muted); }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } h1 { font-size:1.7rem; } }
+  @media (max-width:600px) {
+    .th { display:none; }
+    .row { grid-template-columns:repeat(3,1fr) auto; padding:12px 16px; }
+    .row .nm { grid-column:1 / -1; }
+    .row label { font-size:.68rem; color:var(--muted); display:block; margin-bottom:3px; text-transform:uppercase; letter-spacing:.04em; }
+    .cad-td { text-align:right; }
+    .kpis { gap:8px; } .kpi { padding:12px; } .kpi b { font-size:1.55rem; }
+    .m { max-width:92%; }
+  }
+  @media (min-width:601px) { .row label { display:none; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand"><img src="/canal-ia-logo.png" alt="canal.IA" onerror="this.style.display='none'"><div><b>AutoClientes.ai</b><small>by canal.IA</small></div></div>
+  <span class="chip-demo">DEMO · DATOS FICTICIOS</span>
+</div></div>
+
+<div class="wrap">
+  <h1>Pruebe el <span>aviso de reposición</span></h1>
+  <p class="lead">Un inventario de ejemplo de una tienda de alimentación y droguería. Cambie las cantidades, vea cómo se actualiza el aviso y pregunte a Catalina. No se guarda nada ni se pide ningún dato.</p>
+  <div class="pasos">
+    <div class="paso"><i>1</i>Cambie el stock</div>
+    <div class="paso"><i>2</i>Vea el aviso al momento</div>
+    <div class="paso"><i>3</i>Pregunte a Catalina</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-h"><div><h2>Su inventario (ejemplo)</h2><small>Edite stock, mínimo o ventas por semana</small></div><button class="reset" id="reset" type="button">Restablecer</button></div>
+      <div class="th"><div>Producto</div><div style="text-align:center">Stock</div><div style="text-align:center">Mínimo</div><div style="text-align:center">Ventas/sem.</div><div style="text-align:center">Caduca</div></div>
+      <div id="filas"></div>
+    </div>
+
+    <div class="col">
+      <div class="kpis">
+        <div class="kpi a"><b id="k1">0</b><span>para pedir</span></div>
+        <div class="kpi r"><b id="k2">0</b><span>caducan pronto</span></div>
+        <div class="kpi s"><b id="k3">0</b><span>parados</span></div>
+      </div>
+      <div class="card" id="res"></div>
+      <button class="btn2" id="vermail" type="button">Ver cómo llegaría por email</button>
+      <div id="mail" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="card cat">
+    <div class="cat-h"><div class="av">C</div><div><b>Catalina</b><small>Asistente de inteligencia artificial de AutoClientes.ai</small></div></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="qs" id="qs"></div>
+    <form class="inp" id="frm" autocomplete="off"><input id="txt" type="text" maxlength="400" placeholder="Escriba su pregunta a Catalina…" aria-label="Escriba su pregunta a Catalina"><button id="env" type="submit">Enviar</button></form>
+    <p class="aviso">Catalina es una asistente de inteligencia artificial y puede equivocarse; la decisión final es siempre suya. No escriba datos personales de sus clientes. <a href="/privacidad-pymes.html" style="color:inherit">Privacidad</a>.</p>
+  </div>
+
+  <div class="cta">
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/34711584462?text=Hola%2C%20he%20probado%20la%20demo%20del%20aviso%20de%20reposici%C3%B3n%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n">💬 Escribir por WhatsApp</a>
+    <p class="alt">o por email: <a href="mailto:contacto@canal-ia.com?subject=Aviso%20autom%C3%A1tico%20de%20reposici%C3%B3n">contacto@canal-ia.com</a></p>
+    <p class="note">Le responde Catalina, asistente de inteligencia artificial: le hará unas preguntas sobre su tienda y Horacio le contactará por email o WhatsApp.</p>
+  </div>
+  <div class="footer">autoclientes.canal-ia.com · by canal.IA · <a href="/reposicion.html">Más información</a> · <a href="/privacidad-pymes.html">Privacidad</a></div>
+</div>
+
+<script>
+var BASE = [
+  {n:"Leche entera 1L", s:24, m:36, v:40, d:85},
+  {n:"Aceite de girasol 1L", s:12, m:20, v:15, d:255},
+  {n:"Yogur natural pack 4", s:10, m:20, v:25, d:10},
+  {n:"Pan de molde", s:8, m:10, v:14, d:6},
+  {n:"Zumo de naranja 1L", s:7, m:18, v:20, d:16},
+  {n:"Mermelada de fresa 350g", s:16, m:6, v:2, d:19},
+  {n:"Cacao soluble 1kg", s:11, m:5, v:1, d:52},
+  {n:"Lejía 2L", s:6, m:12, v:9, d:null},
+  {n:"Papel higiénico 12 rollos", s:5, m:15, v:18, d:null},
+  {n:"Detergente ropa 3L", s:14, m:10, v:6, d:null},
+  {n:"Fregasuelos 1.5L", s:22, m:8, v:1, d:null},
+  {n:"Ambientador spray", s:30, m:6, v:0, d:null}
+];
+function vs(n){return n+(n===1?" venta":" ventas");}
+var DATOS = JSON.parse(JSON.stringify(BASE)), ultimo = null;
+
+function analizar(items) {
+  var pedir = [], cad = [], par = [];
+  items.forEach(function (p) {
+    p.f = {};
+    if (p.s < p.m) { pedir.push({n:p.n, q:Math.max(0, 2*p.m - p.s), s:p.s, m:p.m}); p.f.pedir = 1; }
+    if (p.d !== null && p.d >= 0 && p.d <= 30) {
+      var sobran = Math.max(0, p.s - Math.floor(p.v * p.d / 7));
+      if (sobran > 0) { cad.push({n:p.n, d:p.d, sobran:sobran}); p.f.cad = 1; }
+    }
+    if (p.v <= 1 && p.s > p.m) { par.push({n:p.n, s:p.s, v:p.v}); p.f.par = 1; }
+  });
+  return {pedir:pedir, cad:cad, par:par};
+}
+var ETQ = {pedir:'<span class="tag t-pedir">pedir</span>', cad:'<span class="tag t-cad">caduca</span>', par:'<span class="tag t-par">parado</span>'};
+
+function pintarFilas() {
+  var c = document.getElementById("filas"); c.innerHTML = "";
+  DATOS.forEach(function (p, i) {
+    var r = document.createElement("div"); r.className = "row"; r.id = "row" + i;
+    r.innerHTML = '<div class="nm"><div class="nom">' + p.n + '</div><div class="tags" id="tag' + i + '"></div></div>' +
+      '<div><label>Stock</label><input type="number" min="0" value="' + p.s + '" data-i="' + i + '" data-k="s"></div>' +
+      '<div><label>Mínimo</label><input type="number" min="0" value="' + p.m + '" data-i="' + i + '" data-k="m"></div>' +
+      '<div><label>Ventas/sem.</label><input type="number" min="0" value="' + p.v + '" data-i="' + i + '" data-k="v"></div>' +
+      '<div class="cad-td"><label>Caduca</label>' + (p.d === null ? "—" : p.d + " d") + '</div>';
+    c.appendChild(r);
+  });
+}
+function bloque(color, titulo, filas) {
+  return '<div class="lst"><h3><span class="dot" style="background:' + color + '"></span>' + titulo + '</h3>' +
+    (filas.length ? '<ul>' + filas.map(function (f) { return '<li>' + f + '</li>'; }).join("") + '</ul>' : '<p class="empty">Nada que avisar.</p>') + '</div>';
+}
+function actualizar() {
+  var r = analizar(DATOS); ultimo = r;
+  DATOS.forEach(function (p, i) {
+    var row = document.getElementById("row" + i), cls = p.f.pedir ? "pedir" : p.f.cad ? "cad" : p.f.par ? "par" : "";
+    row.className = "row " + cls;
+    var t = ""; ["pedir","cad","par"].forEach(function (k) { if (p.f[k]) t += ETQ[k]; });
+    document.getElementById("tag" + i).innerHTML = t || '<span class="tag t-ok">ok</span>';
+  });
+  document.getElementById("k1").textContent = r.pedir.length;
+  document.getElementById("k2").textContent = r.cad.length;
+  document.getElementById("k3").textContent = r.par.length;
+  document.getElementById("res").innerHTML =
+    bloque("#d97706", "Conviene pedir (por debajo del mínimo)", r.pedir.map(function (x) { return "<strong>" + x.n + "</strong>: quedan " + x.s + " (mínimo " + x.m + "). Sugerido pedir " + x.q; })) +
+    '<div style="border-top:1px solid var(--line)"></div>' +
+    bloque("#dc3545", "Caducan pronto y puede que no se vendan", r.cad.map(function (x) { return "<strong>" + x.n + "</strong>: caduca en " + x.d + " días y es previsible que sobren " + x.sobran; })) +
+    '<div style="border-top:1px solid var(--line)"></div>' +
+    bloque("#475569", "Parados (casi no se venden)", r.par.map(function (x) { return "<strong>" + x.n + "</strong>: " + x.s + " en stock y " + vs(x.v) + " por semana"; }));
+  if (document.getElementById("mail").style.display !== "none") pintarMail();
+}
+function pintarMail() {
+  var r = ultimo;
+  function ul(a, f) { return a.length ? "<ul>" + a.map(function (x) { return "<li>" + f(x) + "</li>"; }).join("") + "</ul>" : "<p>—</p>"; }
+  document.getElementById("mail").innerHTML = '<div class="mail"><h4>Aviso de reposición</h4><p>Resumen automático de su inventario. Usted decide qué pedir.</p>' +
+    "<p><strong>Conviene pedir</strong></p>" + ul(r.pedir, function (x) { return x.n + ": pedir " + x.q; }) +
+    "<p><strong>Caducan pronto</strong></p>" + ul(r.cad, function (x) { return x.n + " (" + x.d + " días, pueden sobrar " + x.sobran + ")"; }) +
+    "<p><strong>Parados</strong></p>" + ul(r.par, function (x) { return x.n + " (" + vs(x.v) + "/semana)"; }) + "</div>";
+}
+document.addEventListener("input", function (e) {
+  var t = e.target;
+  if (t.tagName === "INPUT" && t.dataset.i !== undefined) {
+    var v = parseInt(t.value, 10);
+    DATOS[+t.dataset.i][t.dataset.k] = isNaN(v) || v < 0 ? 0 : v;
+    actualizar();
+  }
+});
+document.getElementById("reset").addEventListener("click", function () { DATOS = JSON.parse(JSON.stringify(BASE)); pintarFilas(); actualizar(); });
+document.getElementById("vermail").addEventListener("click", function () {
+  var m = document.getElementById("mail"), abierto = m.style.display !== "none";
+  m.style.display = abierto ? "none" : "block";
+  this.textContent = abierto ? "Ver cómo llegaría por email" : "Ocultar el email";
+  if (!abierto) pintarMail();
+});
+
+/* ---- Catalina (respuestas de ejemplo, sin servidor) ---- */
+var WA = "https://wa.me/34711584462?text=Hola%2C%20he%20probado%20la%20demo%20y%20quiero%20esto%20en%20mi%20tienda";
+var PREG = [
+  {k:"pedir", t:"¿Qué pido primero?"},
+  {k:"cad",   t:"¿Qué hago con lo que caduca?"},
+  {k:"par",   t:"¿Y lo que está parado?"},
+  {k:"datos", t:"¿De dónde saca los datos?"},
+  {k:"mi",    t:"Quiero esto en mi tienda", main:1}
+];
+function resp(k) {
+  var r = ultimo;
+  if (k === "pedir") {
+    if (!r.pedir.length) return "Ahora mismo ningún producto está por debajo de su mínimo, así que no hay nada urgente que pedir.";
+    var o = r.pedir.slice().sort(function (a, b) { return (b.m - b.s) / (b.m || 1) - (a.m - a.s) / (a.m || 1); }).slice(0, 3);
+    return "Yo empezaría por lo que está más lejos de su mínimo:\n" + o.map(function (x) { return "• " + x.n + ": quedan " + x.s + " de " + x.m + ". Sugiero pedir " + x.q + "."; }).join("\n") + "\nLa decisión final es suya.";
+  }
+  if (k === "cad") {
+    if (!r.cad.length) return "Con estos datos no hay productos que vayan a caducar sin venderse.";
+    return "Estos productos caducan pronto y es previsible que sobren unidades:\n" + r.cad.map(function (x) { return "• " + x.n + ": caduca en " + x.d + " días, sobrarían unas " + x.sobran + "."; }).join("\n") + "\nPuede colocarlos en un sitio más visible o ajustar el próximo pedido. Usted decide.";
+  }
+  if (k === "par") {
+    if (!r.par.length) return "No hay productos parados con estos datos.";
+    return "Estos casi no se venden y tienen stock de sobra:\n" + r.par.map(function (x) { return "• " + x.n + ": " + x.s + " en stock y " + vs(x.v) + " por semana."; }).join("\n") + "\nAntes de volver a pedirlos conviene valorar si merece la pena seguir teniéndolos.";
+  }
+  if (k === "datos") return "Del listado de su TPV o de un Excel que usted nos facilita. Solo se usan datos de producto: nombre, stock, ventas y caducidad. Nunca datos personales de sus clientes.";
+  return "Es sencillo:\n1. Usted nos pasa su inventario real (un listado del TPV o un Excel).\n2. Fijamos juntos los mínimos de sus productos clave.\n3. El aviso le llega por email.\nLas condiciones están en la página de información. Si quiere, escríbame por WhatsApp y Horacio le contactará.<br><a class=\"wa\" target=\"_blank\" rel=\"noopener\" href=\"" + WA + "\">💬 Escribir por WhatsApp</a>";
+}
+var msgs = document.getElementById("msgs"), qs = document.getElementById("qs"), ocupada = false;
+function add(cls, html) { var d = document.createElement("div"); d.className = "m " + cls; d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; }
+function decir(html, cb) {
+  var t = add("c", '<span class="typing"><i></i><i></i><i></i></span>');
+  setTimeout(function () { t.innerHTML = html; msgs.scrollTop = msgs.scrollHeight; if (cb) cb(); }, 650);
+}
+PREG.forEach(function (p) {
+  var b = document.createElement("button"); b.type = "button"; b.className = "q" + (p.main ? " main" : ""); b.textContent = p.t;
+  b.addEventListener("click", function () {
+    if (ocupada) return; ocupada = true;
+    add("u", p.t);
+    decir(resp(p.k), function () { ocupada = false; });
+  });
+  qs.appendChild(b);
+});
+
+/* ---- Chat libre con Catalina (servicio real; si falla, se avisa y se ofrece WhatsApp) ---- */
+var SID = "demo-repo-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+var ENVIADOS = 0, MAX_MSG = 12, ULT_RESUMEN = "";
+function resumen() {
+  var r = ultimo;
+  function l(a, f) { return a.length ? a.map(f).join("; ") : "ninguno"; }
+  return "pedir: " + l(r.pedir, function (x) { return x.n + " (quedan " + x.s + ", mínimo " + x.m + ", sugerido " + x.q + ")"; }) +
+    ". Caducan pronto: " + l(r.cad, function (x) { return x.n + " (" + x.d + " días, sobrarían " + x.sobran + ")"; }) +
+    ". Parados: " + l(r.par, function (x) { return x.n + " (" + x.s + " en stock, " + x.v + " ventas/semana)"; }) + ".";
+}
+function contexto(texto) {
+  var res = resumen(), pre = "";
+  if (ENVIADOS === 0) pre += "[CONTEXTO: conversación en la demo del aviso automático de reposición con el dueño o responsable de una tienda de alimentación y droguería en España. Responde solo sobre reposición, caducidades, producto parado y el servicio. Trata de usted. No menciones clínicas. El inventario de la demo es ficticio.] ";
+  if (res !== ULT_RESUMEN) { pre += "[INVENTARIO DE LA DEMO AHORA, datos ficticios: " + res + "] "; ULT_RESUMEN = res; }
+  return pre + texto;
+}
+async function preguntar(texto) {
+  var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 25000);
+  try {
+    var r = await fetch("https://webhook.canal-ia.com/catalina/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mensaje:contexto(texto), session_id:SID}), signal:ctl.signal});
+    if (!r.ok) throw new Error(r.status);
+    var d = await r.json();
+    if (!d.respuesta) throw new Error("vacío");
+    ENVIADOS++;
+    return {ok:true, t:d.respuesta};
+  } catch (e) { return {ok:false}; }
+  finally { clearTimeout(to); }
+}
+document.getElementById("frm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var inp = document.getElementById("txt"), texto = inp.value.trim();
+  if (!texto || ocupada) return;
+  if (ENVIADOS >= MAX_MSG) { add("c", "Hemos llegado al límite de esta demo. Para seguir hablando, escríbame por WhatsApp.<br><a class=\"wa\" target=\"_blank\" rel=\"noopener\" href=\"" + WA + "\">💬 Escribir por WhatsApp</a>"); return; }
+  ocupada = true; inp.value = ""; document.getElementById("env").disabled = true;
+  var u = add("u", ""); u.textContent = texto;
+  var tp = add("c", '<span class="typing"><i></i><i></i><i></i></span>');
+  var res = await preguntar(texto);
+  if (res.ok) { tp.textContent = res.t; }
+  else { tp.innerHTML = "Ahora mismo no consigo responder desde la demo. Puede escribirme por WhatsApp y le atiendo allí.<br><a class=\"wa\" target=\"_blank\" rel=\"noopener\" href=\"" + WA + "\">💬 Escribir por WhatsApp</a>"; }
+  msgs.scrollTop = msgs.scrollHeight;
+  ocupada = false; document.getElementById("env").disabled = false; inp.focus();
+});
+pintarFilas(); actualizar();
+add("c", "Buenas, soy Catalina, asistente de inteligencia artificial de AutoClientes.ai. Esto es una demo con datos ficticios. Cambie el stock arriba y pregúnteme lo que quiera saber: puede usar los botones o escribirme.");
+</script>
+</body>
+</html>
