@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Auditoría de caducidades y mermas — AutoClientes.ai</title>
+<meta name="description" content="Auditoría de inventario para tiendas de alimentación y droguería: qué producto se queda parado, qué caduca y qué conviene pedir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg: #0a0a1a; --surface: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.08); --teal: #0EA5A0; --gold: #C9A84C; --muted: rgba(255,255,255,0.55); }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: white; line-height: 1.6; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 64px; }
+
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+  .logo img { width: 44px; height: 44px; border-radius: 10px; }
+  .logo-text { font-size: 18px; font-weight: 700; }
+  .logo-sub { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--teal); border: 1px solid rgba(14,165,160,.35); background: rgba(14,165,160,.1); padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; }
+  h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin-bottom: 14px; }
+  h1 span { color: var(--teal); }
+  .lead { color: var(--muted); font-size: 1.02rem; margin-bottom: 36px; }
+
+  h2 { font-size: 1.1rem; font-weight: 700; margin: 40px 0 14px; }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+  .box ul { list-style: none; }
+  .box li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .93rem; display: flex; gap: 10px; }
+  .box li:last-child { border-bottom: none; }
+  .box li::before { content: "✓"; color: var(--teal); flex-shrink: 0; }
+
+  .steps { display: grid; gap: 12px; }
+  .step { display: flex; gap: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
+  .num { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--teal); color: var(--teal); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; }
+  .step h3 { font-size: .95rem; margin-bottom: 2px; }
+  .step p { font-size: .85rem; color: var(--muted); }
+
+  .offer { border-color: rgba(201,168,76,.35); background: rgba(201,168,76,.06); }
+  .offer strong { color: var(--gold); }
+  .offer p { font-size: .93rem; margin-bottom: 8px; }
+  .offer p:last-child { margin-bottom: 0; color: var(--muted); font-size: .85rem; }
+
+  .cta { text-align: center; margin-top: 44px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: #25D366; color: white; padding: 14px 30px; border-radius: 100px; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .alt { margin-top: 14px; font-size: .88rem; color: var(--muted); }
+  .alt a { color: white; }
+  .note { margin-top: 10px; font-size: .78rem; color: rgba(255,255,255,0.4); }
+
+  .footer { margin-top: 56px; font-size: 12px; color: rgba(255,255,255,0.3); text-align: center; }
+  .footer a { color: rgba(255,255,255,0.45); }
+  @media (max-width: 560px) { h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="logo">
+    <img src="/canal-ia-logo.png" alt="canal.IA">
+    <div>
+      <div class="logo-text">AutoClientes.ai</div>
+      <div class="logo-sub">by canal.IA</div>
+    </div>
+  </div>
+
+  <span class="badge">TIENDAS DE ALIMENTACIÓN Y DROGUERÍA</span>
+  <h1>¿Cuánto producto se le queda <span>parado o caduca</span> en su tienda?</h1>
+  <p class="lead">Una auditoría de inventario hecha por alguien que gestiona stock en droguería y alimentación. Le dejamos por escrito qué producto se mueve, cuál no y qué conviene pedir.</p>
+
+  <h2>Qué recibe</h2>
+  <div class="box">
+    <ul>
+      <li>Listado de productos parados o próximos a caducar, ordenado por lo que le cuesta tenerlos.</li>
+      <li>Stock mínimo sugerido para sus referencias clave, para no quedarse sin lo que más sale.</li>
+      <li>Un plan de reposición y de pedidos a proveedor, sencillo y por escrito.</li>
+      <li>Una reunión de 20 minutos para repasarlo con usted.</li>
+    </ul>
+  </div>
+
+  <h2>Cómo funciona</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div><h3>Nos enseña su inventario</h3><p>Un listado del TPV, un Excel o una visita de unos 30 minutos a la tienda. Lo que le resulte más cómodo.</p></div></div>
+    <div class="step"><div class="num">2</div><div><h3>Lo analizamos</h3><p>Rotación, fechas de caducidad, roturas de stock y pedidos habituales.</p></div></div>
+    <div class="step"><div class="num">3</div><div><h3>Le entregamos el informe</h3><p>Con las acciones por orden de prioridad. Usted decide qué aplicar.</p></div></div>
+  </div>
+
+  <h2>Condiciones</h2>
+  <div class="box offer">
+    <p><strong>Las 3 primeras tiendas, sin coste</strong>, a cambio de poder citar el resultado (sin su nombre, si lo prefiere).</p>
+    <p>Después, entre 150 y 250 € según el tamaño de la tienda. Sin permanencia y sin instalar nada.</p>
+    <p><strong>Si el informe no le señala nada útil</strong> (ni un producto parado, ni un riesgo de caducidad, ni una rotura de stock), <strong>no paga</strong>.</p>
+    <p>No prometemos cifras de ahorro: el informe le dirá lo que hay en su caso concreto.</p>
+  </div>
+
+  <h2>Quién está detrás</h2>
+  <div class="box">
+    <p style="font-size:.93rem;"><strong>Horacio Acosta</strong>, fundador de AutoClientes.ai, en Mallorca. Experiencia real en gestión de inventario en droguería y alimentación.</p>
+  </div>
+
+  <div class="cta">
+    <a class="btn" target="_blank" rel="noopener"
+       href="https://wa.me/34711584462?text=Hola%2C%20tengo%20una%20tienda%20y%20quiero%20informaci%C3%B3n%20sobre%20la%20auditor%C3%ADa%20de%20caducidades">
+      💬 Escribir por WhatsApp
+    </a>
+    <p class="alt">o por email: <a href="mailto:contacto@canal-ia.com?subject=Auditor%C3%ADa%20de%20inventario">contacto@canal-ia.com</a></p>
+    <p class="note">Le responde Catalina, nuestra asistente: le hará unas preguntas sobre su tienda y Horacio le contactará por email o WhatsApp.</p>
+  </div>
+
+  <div class="footer">autoclientes.canal-ia.com · by canal.IA · <a href="/privacidad-pymes.html">Privacidad</a></div>
+</div>
+</body>
+</html>
