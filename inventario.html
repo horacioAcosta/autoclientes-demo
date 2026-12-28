@@ -188,11 +188,12 @@ V.servicios=function(){
   c('Puesta en marcha','desde 90 €',['Cargo el listado de tu TPV en la app','Videollamada para explicarte cómo usarla','Pago único'],'la puesta en marcha')+
   c('Revisión mensual','desde 49 €/mes',['Me envías tu listado o la copia de la app','Te digo qué pedir, qué rebajar y qué no reponer','Cada mes, a distancia'],'la revisión mensual')+
   '</div><p class="note">Solo recibo datos si tú decides enviármelos. No incluyas datos de clientes ni de empleados. Precio final según el número de productos, confirmado antes de empezar.</p>'};
+function avisoDatos(){return '<div class="banner">🔒 Tu inventario se queda en este dispositivo. No lo vemos ni lo guardamos. Pruébalo: funciona en modo avión.</div>'}
 V.inicio=function(){
- if(!S.productos.length)return '<div class="hero"><div class="lb">Control de inventario para tu tienda</div><div class="big" style="font-size:28px">Que no se te caduque el dinero en la estantería</div></div>'+
+ if(!S.productos.length)return avisoDatos()+'<div class="hero"><div class="lb">Control de inventario para tu tienda</div><div class="big" style="font-size:28px">Que no se te caduque el dinero en la estantería</div></div>'+
   '<div class="card" style="margin-top:12px"><b>Cómo funciona</b><ol class="steps"><li><span><b>Añade tus productos</b><br><span class="note">Uno a uno, escaneando el código, o importando el listado de tu TPV.</span></span></li><li><span><b>Apunta unidades y fechas</b><br><span class="note">Cuando llega mercancía o haces recuento.</span></span></li><li><span><b>Mira qué hacer hoy</b><br><span class="note">Qué rebajar, qué pedir y qué no reponer.</span></span></li></ol>'+
   '<button class="btn p w" data-a="nuevo">'+ic('plus')+'Añadir mi primer producto</button><div class="row"><button class="btn w" data-a="rapido">'+ic('scan')+'Escanear productos</button><button class="btn w" data-a="importar">Importar listado (CSV)</button><button class="btn w" data-a="demo">Probar con datos de ejemplo</button></div></div>'+
-  '<p class="note" style="text-align:center">Tus datos se guardan solo en este dispositivo. Nadie más los ve.</p>'+promo();
+  promo();
  var t=todos(),riesgo=0,cadu=0,par=0;t.forEach(function(x){riesgo+=x.c.riesgo;cadu+=x.c.caducado;par+=x.c.parado});
  var ped=t.filter(function(x){return x.c.rotura}),exc=t.filter(function(x){return x.c.exceso}),lp=lotesPlanos(),
   venc=lp.filter(function(x){return x.k.caducado}),reb=lp.filter(function(x){return !x.k.caducado&&x.k.sobra>0}),sem=lp.filter(function(x){return !x.k.caducado&&x.k.d<=30});
@@ -203,7 +204,7 @@ V.inicio=function(){
  reb.slice(0,6).forEach(function(x){acc.push(item(x.p,x.k.sobra+' uds no se venderán antes del '+fmt(x.k.l.cad),'−'+dto(x.k.d)+'%','amb','%'))});
  ped.forEach(function(x){acc.push(item(x.p,'Quedan '+x.c.vendible+' · cubre '+cobTxt(x.c.cob),'Pedir '+x.c.pedir,'blu','↓'))});
  exc.slice(0,4).forEach(function(x){acc.push(item(x.p,eur(x.c.parado)+' en estantería · no reponer','Parado','gry','‖'))});
- return h+'<h2>Qué hacer hoy</h2>'+lista(acc,'Todo en orden. Actualiza el stock cuando llegue mercancía.')+promo()};
+ return h+'<h2>Qué hacer hoy</h2>'+lista(acc,'Todo en orden. Actualiza el stock cuando llegue mercancía.')+avisoDatos()+promo()};
 
 V.productos=function(){return '<button class="btn p w" data-a="rapido" style="margin-bottom:10px">'+ic('scan')+'Escaneo rápido</button><div class="search"><input id="q" type="search" placeholder="Buscar por nombre o código" value="'+esc(busca)+'"><button class="ib" data-a="buscarscan" aria-label="Escanear código">'+ic('scan')+'</button></div><div id="plist">'+plist()+'</div>'};
 function plist(){var q=busca.toLowerCase();
