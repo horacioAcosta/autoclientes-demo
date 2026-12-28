@@ -127,7 +127,11 @@ function gs1(code){
  return o}
 function chips(id){return '<div class="row" style="margin-top:6px"><span class="note" style="align-self:center">No sé las ventas:</span>'+[['Poco',1],['Normal',5],['Mucho',20]].map(function(c){return '<button type="button" class="btn" style="padding:6px 12px" data-a="rot" data-t="'+id+'" data-v="'+c[1]+'">'+c[0]+'</button>'}).join('')+'</div>'}
 function nc(id){return '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="'+id+'" style="width:auto">No caduca</label>'}
-function faltaFecha(c,x){if($(c).value||$(x).checked)return false;toast('Pon la fecha de caducidad o marca «No caduca»');$(c).focus();return true}
+function faltaFecha(c,x){var nx=$(x);if($(c).value||(!nx.disabled&&nx.checked))return false;toast(nx.disabled?'Producto perecedero o sin categoría: pon la fecha':'Pon la fecha de caducidad o marca «No caduca»');$(c).focus();return true}
+var PERE=['Alimentación','Lácteos','Bebidas','Panadería','Conservas','Dulces y snacks','Congelados','Mascotas'];
+function perece(c){return !c||PERE.indexOf(c)>-1}
+function ajustaNC(x,cat){var e=$(x);if(!e)return;var no=perece(cat);e.disabled=no;if(no)e.checked=false;e.parentNode.style.opacity=no?.45:1}
+function faltan(a){for(var k=0;k<a.length;k++){var e=$(a[k][0]);if(e&&(!e.value.trim()||e.value==='__n')){toast('Falta: '+a[k][1]);e.focus();return true}}return false}
 function corta(f){return f.slice(8,10)+'/'+f.slice(5,7)}
 
 /* ---------- cálculo ---------- */
@@ -245,10 +249,11 @@ var N='type="text" inputmode="decimal"';
 function formProd(p,ean){
  var n=!p;p=p||{nombre:'',ean:ean||'',cat:'',proveedor:'',coste:'',pvp:'',plazo:null,vs:null};
  sheet(n?'Nuevo producto':'Editar producto',campo('f-nombre','Nombre *',p.nombre)+'<div class="note" id="f-av"></div>'+
-  '<label for="f-ean">Código de barras</label><div class="search" style="margin:0"><input id="f-ean" inputmode="numeric" value="'+esc(p.ean)+'"><button class="ib" data-a="scanean" aria-label="Escanear">'+ic('scan')+'</button></div>'+
-  '<div class="two">'+selCat('f-cat',p.cat)+selProv('f-prov',p.proveedor)+campo('f-coste','Precio de coste (€)',p.coste,N)+campo('f-pvp','Precio de venta (€)',p.pvp||'',N)+campo('f-vs','Vendes por semana (uds)',p.vs,N)+campo('f-plazo','Plazo proveedor (días)',p.plazo,N+' placeholder="'+S.plazo+'"')+'</div>'+chips('f-vs')+
-  (n?'<div class="two">'+campo('f-stock','Unidades que tienes','',N)+campo('f-cad','Fecha de caducidad *','','type="date"')+'</div>'+nc('f-nc')+campo('f-lote','Lote',''):'')+
+  '<label for="f-ean">Código de barras *</label><div class="search" style="margin:0"><input id="f-ean" inputmode="numeric" value="'+esc(p.ean)+'"><button class="ib" data-a="scanean" aria-label="Escanear">'+ic('scan')+'</button></div>'+
+  '<div class="two">'+selCat('f-cat',p.cat)+selProv('f-prov',p.proveedor)+campo('f-coste','Precio de coste (€) *',p.coste,N)+campo('f-pvp','Precio de venta (€) *',p.pvp||'',N)+campo('f-vs','Vendes por semana (uds) *',p.vs,N)+campo('f-plazo','Plazo proveedor (días) *',p.plazo!=null?p.plazo:S.plazo,N)+'</div>'+chips('f-vs')+
+  (n?'<div class="two">'+campo('f-stock','Unidades que tienes *','',N)+campo('f-cad','Fecha de caducidad *','','type="date"')+'</div>'+nc('f-nc')+campo('f-lote','Lote',''):'')+
   '<div class="row"><button class="btn p w" data-a="guardarp" data-id="'+(n?'':p.id)+'">Guardar</button></div>');
+ $('#f-cat').onchange=function(){ajustaNC('#f-nc',this.value)};ajustaNC('#f-nc',p.cat);
  $('#f-nombre').onchange=function(){var d=porNombre(this.value,p.id);$('#f-av').innerHTML=d?'<b style="color:var(--red)">Ya está en tu lista.</b> <button class="btn" data-a="ver" data-id="'+d.id+'">Abrir</button>':''}}
 function opt(id){var v=$(id).value.trim();if(v==='')return null;var x=num(v);return isFinite(x)&&x>=0?x:NaN}
 function guardarP(id){
@@ -257,7 +262,9 @@ function guardarP(id){
  if([c,pv,vs,pl,st].some(function(x){return x!==null&&isNaN(x)}))return toast('Revisa los números');
  var ean=$('#f-ean').value.trim(),rp=porEan(ean,id);if(rp){toast('Ese código ya está en tu lista');ficha(rp.id);return}
  if(!id&&$('#f-cad').value&&!(st>0))return toast('Pon las unidades para guardar la fecha');
- if(!id&&st>0&&faltaFecha('#f-cad','#f-nc'))return;
+ if(!id&&!(st>0))return toast('Pon las unidades');
+ if(!id&&faltaFecha('#f-cad','#f-nc'))return;
+ if(faltan([['#f-ean','código de barras'],['#f-cat','categoría'],['#f-coste','precio de coste'],['#f-pvp','precio de venta'],['#f-vs','ventas por semana'],['#f-plazo','plazo'],['#f-stock','unidades']]))return;
  var rn=porNombre(nom,id);if(rn&&!confirm('Ya tienes «'+rn.nombre+'» en la lista. ¿Guardarlo igualmente como otro producto?')){ficha(rn.id);return}
  var p=id?nombreP(id):{id:uid(),lotes:[],recibido:0,retirado:0};
  p.nombre=nom;p.ean=$('#f-ean').value.trim();p.cat=$('#f-cat').value;var pr=$('#f-prov').value;p.proveedor=pr==='__n'?'':pr;p.coste=c||0;p.pvp=pv||0;p.vs=vs;p.plazo=pl;
@@ -268,7 +275,7 @@ function ficha(id){var p=nombreP(id);if(!p)return;var c=calc(p);
   '<div class="two" style="margin-top:10px"><button class="btn p" data-a="recibir" data-id="'+id+'">Ha llegado mercancía</button><button class="btn" data-a="contar" data-id="'+id+'">Hacer recuento</button></div>'+
   '<h2>Lotes</h2>'+lista(c.lotes.map(function(k){return '<div class="it" style="cursor:default"><span class="tx"><b>'+k.l.n+' uds</b><span'+(k.d!==null&&k.d<=30?' style="color:var(--red);font-weight:700"':'')+'>'+fmt(k.l.cad)+(k.l.lote?' · lote '+esc(k.l.lote):'')+(k.caducado?' · caducado':k.sobra?' · sobrarán '+k.sobra:'')+'</span></span><button class="btn" data-a="fecha" data-id="'+id+'" data-l="'+k.l.id+'">'+(k.l.cad?'Cambiar fecha':'Poner fecha')+'</button><button class="btn d" data-a="retirar" data-id="'+id+'" data-l="'+k.l.id+'">Retirar</button></div>'}),'Sin existencias.')+
   '<div class="row"><button class="btn" data-a="editar" data-id="'+id+'">Editar datos</button><button class="btn d" data-a="borrarp" data-id="'+id+'">Borrar producto</button></div>')}
-function fRecibir(id){sheet('Ha llegado mercancía','<p class="note">'+esc(nombreP(id).nombre)+'</p><div class="two">'+campo('r-n','Unidades','',N)+campo('r-c','Fecha de caducidad *','','type="date"')+'</div>'+nc('r-nc')+campo('r-l','Lote','')+'<div class="row"><button class="btn p w" data-a="okrecibir" data-id="'+id+'">Añadir lote</button></div>');$('#r-l').onchange=function(){var f=fechaLote(nombreP(id),this.value);if(f&&!$('#r-c').value){$('#r-c').value=f;toast('Fecha de ese lote rellenada')}}}
+function fRecibir(id){sheet('Ha llegado mercancía','<p class="note">'+esc(nombreP(id).nombre)+'</p><div class="two">'+campo('r-n','Unidades','',N)+campo('r-c','Fecha de caducidad *','','type="date"')+'</div>'+nc('r-nc')+campo('r-l','Lote','')+'<div class="row"><button class="btn p w" data-a="okrecibir" data-id="'+id+'">Añadir lote</button></div>');ajustaNC('#r-nc',nombreP(id).cat);$('#r-l').onchange=function(){var f=fechaLote(nombreP(id),this.value);if(f&&!$('#r-c').value){$('#r-c').value=f;toast('Fecha de ese lote rellenada')}}}
 function fContar(id){sheet('Recuento','<p class="note">'+esc(nombreP(id).nombre)+': cuenta las unidades que quedan ahora (estantería y almacén). Se descuentan primero de los lotes que caducan antes.</p>'+campo('c-n','Unidades que quedan','',N)+'<div class="row"><button class="btn p w" data-a="okcontar" data-id="'+id+'">Guardar recuento</button></div>')}
 function okContar(id){var p=nombreP(id),n=opt('#c-n');if(n===null||isNaN(n))return toast('Escribe las unidades');n=Math.round(n);
  var act=stock(p),msg='Recuento guardado',d=p.conteo?-dias(p.conteo):0;
@@ -299,7 +306,7 @@ function consultar(code){
 function rellenar(code,sel,aviso){
  var campoN=$(sel),av=$(aviso);if(!campoN||S.buscar===false||!/^\d{8,14}$/.test(code)||campoN.value)return;
  av.textContent='Buscando el nombre…';
- consultar(code).then(function(r){if(!campoN.isConnected)return;var n=r&&r.n,sc=$(sel==='#rz-nom'?'#rz-cat':'#f-cat');if(r&&sc&&!sc.value)sc.value=r.c;
+ consultar(code).then(function(r){if(!campoN.isConnected)return;var n=r&&r.n,sc=$(sel==='#rz-nom'?'#rz-cat':'#f-cat');if(r&&sc&&!sc.value){sc.value=r.c;ajustaNC(sel==='#rz-nom'?'#rz-nc':'#f-nc',r.c)}
   if(n&&!campoN.value){campoN.value=n;av.textContent=porNombre(n)?'Ojo: ya tienes un producto con este nombre.':'Nombre y categoría rellenados desde Open Facts: revísalos.';if(document.activeElement===campoN&&$('#rz-u')){$('#rz-u').focus();$('#rz-u').select()}}
   else av.textContent=n?'':'No encontrado: escribe el nombre.'})}
 
@@ -337,10 +344,11 @@ function leido(code){
  var p=porEan(code),sinF=p?p.lotes.reduce(function(a,l){return a+(l.cad?0:l.n)},0):0;
  var u=S.productos[S.productos.length-1]||{},lote=g?g.lote:'',cad=g&&g.cad?g.cad:fechaLote(p,lote);
  $('#rz').innerHTML='<div class="card"><b>'+(p?esc(p.nombre):'Producto nuevo')+'</b>'+(p?' <span class="pill amb">Ya está en tu lista</span>':'')+'<div class="note">'+esc(code)+(p?' · tienes '+stock(p):'')+'</div>'+
-  (p?'':campo('rz-nom','Nombre *','')+'<div class="note" id="rz-av"></div><div class="two">'+selCat('rz-cat','')+selProv('rz-prov',u.proveedor||'')+campo('rz-coste','Coste (€)','',N)+campo('rz-pvp','Venta (€)','',N)+'</div>'+campo('rz-vs','Vendes por semana','',N)+chips('rz-vs'))+
-  '<div class="two">'+campo('rz-u','Unidades','1',N)+campo('rz-c','Fecha de caducidad *',cad,'type="date"')+'</div>'+nc('rz-nc')+campo('rz-l','Lote',lote)+
+  (p?'':campo('rz-nom','Nombre *','')+'<div class="note" id="rz-av"></div><div class="two">'+selCat('rz-cat','')+selProv('rz-prov',u.proveedor||'')+campo('rz-coste','Coste (€) *','',N)+campo('rz-pvp','Venta (€) *','',N)+'</div>'+campo('rz-vs','Vendes por semana *','',N)+chips('rz-vs'))+
+  '<div class="two">'+campo('rz-u','Unidades *','1',N)+campo('rz-c','Fecha de caducidad *',cad,'type="date"')+'</div>'+nc('rz-nc')+campo('rz-l','Lote',lote)+
   (sinF?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rz-ya" style="width:auto" checked>Ya estaban contadas: solo poner la fecha ('+sinF+' sin fecha)</label>':'')+
   '<div class="row"><button class="btn p" data-a="rzok" style="flex:1">Guardar y siguiente</button><button class="btn" data-a="rzno">Saltar</button></div></div>';
+ if($('#rz-cat')){$('#rz-cat').onchange=function(){ajustaNC('#rz-nc',this.value)};ajustaNC('#rz-nc','')}else ajustaNC('#rz-nc',p.cat);
  $('#rz-l').onchange=function(){var f=fechaLote(p,this.value);if(f&&!$('#rz-c').value){$('#rz-c').value=f;toast('Fecha de ese lote rellenada')}};
  var f=$(p?'#rz-u':'#rz-nom');f.focus();if(p)f.select();else rellenar(code,'#rz-nom','#rz-av');
  var buf='',t0=0,el=null,antes='';
@@ -354,7 +362,7 @@ function leido(code){
   guardarR()}}
 function siguiente(){actual='';$('#rz').innerHTML='';$('#rz-n').textContent=sesion+' guardados en esta sesión';$('#rz-code').focus()}
 function guardarR(){
- var code=actual;if(!code)return;var n=opt('#rz-u'),cad=$('#rz-c').value;if(!n||isNaN(n))return toast('Escribe las unidades');n=Math.round(n);if(faltaFecha('#rz-c','#rz-nc'))return;
+ var code=actual;if(!code)return;var n=opt('#rz-u'),cad=$('#rz-c').value;if(!n||isNaN(n))return toast('Escribe las unidades');n=Math.round(n);if(faltan([['#rz-nom','nombre'],['#rz-cat','categoría'],['#rz-coste','precio de coste'],['#rz-pvp','precio de venta'],['#rz-vs','ventas por semana']])||faltaFecha('#rz-c','#rz-nc'))return;
  var p=porEan(code),lt=$('#rz-l').value.trim();
  if(!p&&$('#rz-nom')){var dn=porNombre($('#rz-nom').value);if(dn){if(confirm('Ya tienes «'+dn.nombre+'» en la lista. Aceptar: sumar estas unidades a ese producto.')){p=dn;if(!p.ean)p.ean=code}else if(!confirm('¿Crear otro producto con el mismo nombre?'))return}}
  if(!p){var nom=$('#rz-nom').value.trim();if(!nom)return toast('Falta el nombre');var c=opt('#rz-coste');if(c!==null&&isNaN(c))return toast('Revisa el coste');
@@ -424,7 +432,7 @@ document.addEventListener('click',function(e){
  else if(a==='okrecibir'){var p=nombreP(id),n=opt('#r-n');if(!n||isNaN(n))return toast('Escribe las unidades');if(faltaFecha('#r-c','#r-nc'))return;var lt=$('#r-l').value.trim(),cd=$('#r-c').value;p.lotes.push({id:uid(),n:Math.round(n),cad:cd,lote:lt});guardaLote(p,lt,cd);p.recibido=(p.recibido||0)+Math.round(n);save();cerrar();render();toast('Lote añadido')}
  else if(a==='contar')fContar(id);
  else if(a==='fecha'){var lf=nombreP(id).lotes.filter(function(x){return x.id===b.dataset.l})[0];sheet('Fecha de caducidad',campo('e-c','Caducidad',lf.cad,'type="date"')+'<div class="row"><button class="btn p w" data-a="okfecha" data-id="'+id+'" data-l="'+lf.id+'">Guardar fecha</button></div>')}
- else if(a==='okfecha'){var pf=nombreP(id),lg=pf.lotes.filter(function(x){return x.id===b.dataset.l})[0];lg.cad=$('#e-c').value;guardaLote(pf,lg.lote,lg.cad);save();render();ficha(id);toast('Fecha guardada')}
+ else if(a==='okfecha'){var pf=nombreP(id),lg=pf.lotes.filter(function(x){return x.id===b.dataset.l})[0];if(!$('#e-c').value&&perece(pf.cat))return toast('Producto perecedero: pon la fecha');lg.cad=$('#e-c').value;guardaLote(pf,lg.lote,lg.cad);save();render();ficha(id);toast('Fecha guardada')}
  else if(a==='okcontar')okContar(id);
  else if(a==='retirar'){var pr=nombreP(id),l=pr.lotes.filter(function(x){return x.id===b.dataset.l})[0];if(!l||!confirm('¿Retirar '+l.n+' unidades como pérdida?'))return;S.mermas.push({fecha:iso(),nombre:pr.nombre,n:l.n,valor:l.n*pr.coste});pr.retirado=(pr.retirado||0)+l.n;pr.lotes=pr.lotes.filter(function(x){return x!==l});save();cerrar();render();toast('Retirado')}
  else if(a==='scanean'){var draft={};document.querySelectorAll('#sheet-in input,#sheet-in select').forEach(function(i){draft[i.id]=i.value});var gid=$('[data-a="guardarp"]').dataset.id;
