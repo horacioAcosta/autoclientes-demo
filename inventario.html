@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://world.openfoodfacts.org https://world.openproductsfacts.org https://world.openbeautyfacts.org; form-action 'none'">
-<meta name="theme-color" content="#0b1226">
+<meta name="theme-color" content="#05060f">
 <meta name="description" content="Controla caducidades, stock parado y pedidos de tu tienda desde el móvil o la tablet. Tus datos se quedan en tu dispositivo.">
 <link rel="manifest" href="inventario.webmanifest">
 <link rel="icon" href="inventario-192.png">
 <link rel="apple-touch-icon" href="inventario-192.png">
 <title>AutoClientes Inventario</title>
 <style>
-:root{--ink:#0b1226;--ink2:#17213d;--acc:#0b7f95;--acc2:#22d3ee;--bg:#f4f6fa;--card:#fff;--ln:#e3e7ef;--tx:#111827;--mu:#667085;--red:#b42318;--redb:#fef0ee;--amb:#a15c07;--ambb:#fef6e7;--blu:#175cd3;--blub:#eef4ff;--grn:#067647;--grnb:#ecfdf3}
+:root{--ink:#05060f;--ink2:#0b0d1c;--acc:#0e7490;--acc2:#06b6d4;--bg:#f4f6fa;--card:#fff;--ln:#e3e7ef;--tx:#111827;--mu:#667085;--red:#b42318;--redb:#fef0ee;--amb:#a15c07;--ambb:#fef6e7;--blu:#175cd3;--blub:#eef4ff;--grn:#067647;--grnb:#ecfdf3}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select{font:inherit;color:inherit}
@@ -71,6 +71,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
  .sheet{align-items:center}.sheet>div{border-radius:20px}#toast{bottom:28px}
 }
 @media print{header,nav,.noprint,#toast,.sheet{display:none!important}#app{padding:0}body{background:#fff}main{padding:0;max-width:none}.card,.list{border:0}}
+header{background:var(--ink);color:#fff;border-bottom:2px solid var(--acc2);backdrop-filter:none}
+header small{color:#a7abbb}header .ib{background:transparent;border-color:#2a2d42;color:#fff}
+header .logo{background:none;width:30px;height:30px;border-radius:0}
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:28px;height:28px}.mk i{border-radius:28%;background:#75757e}.mk i:first-child{background:#fff}.mk i:last-child{background:#06b6d4}
+.hero{background:var(--ink)}.hero .big{color:var(--acc2)}
+.btn.p,nav .add svg{background:var(--acc2);border-color:var(--acc2);color:var(--ink)}
+@media(min-width:760px){header .logo{display:none}nav .add{background:var(--acc2);color:var(--ink)}nav .add svg{background:none}}
+@media print{header{display:none}}
 </style>
 </head>
 <body>
@@ -243,7 +251,7 @@ V.ajustes=function(){return '<div class="card"><label>Nombre de tu tienda</label
 function render(){
  var NAV=[['inicio','home','Inicio'],['productos','box','Productos'],['nuevo','plus','Añadir'],['caducidades','cal','Caducidades'],['pedidos','truck','Pedidos'],['informe','chart','Informe'],['servicios','box','Servicios'],['ajustes','gear','Ajustes']];
  $('#nav').innerHTML='<div class="brand">AutoClientes<small>Inventario</small></div>'+NAV.map(function(n){if(n[0]==='nuevo')return '<button class="add" data-a="nuevo">'+ic('plus')+'<span>Añadir</span></button>';return '<button class="'+(view===n[0]?'on ':'')+(n[0]==='informe'||n[0]==='ajustes'||n[0]==='servicios'?'only-wide':'')+'" data-a="ir" data-v="'+n[0]+'">'+ic(n[1])+'<span>'+n[2]+'</span></button>'}).join('');
- $('#logo').innerHTML=ic('box');$('#h-inf').innerHTML=ic('chart');$('#h-aj').innerHTML=ic('gear');
+ $('#logo').innerHTML='<span class="mk"><i></i><i></i><i></i><i></i></span>';$('#h-inf').innerHTML=ic('chart');$('#h-aj').innerHTML=ic('gear');
  $('#tit').textContent=TIT[view][0];$('#subt').textContent=(S.tienda?S.tienda+' · ':'')+new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
  $('#main').innerHTML=(S.demo?'<div class="banner noprint">Estás viendo datos de ejemplo<button class="btn" data-a="findemo">Empezar con los míos</button></div>':'')+V[view]();
  var q=$('#q');if(q)q.oninput=function(){busca=q.value;$('#plist').innerHTML=plist()}}
