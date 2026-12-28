@@ -147,6 +147,7 @@ function clave(ean,nom){return ean?'e:'+ean:'n:'+norm(nom)}
 function altas(){var a=[];try{a=JSON.parse(localStorage.getItem('ac_alta'))||[]}catch(e){}if(!Array.isArray(a))a=[];if(!S.demo)S.productos.forEach(function(p){var k=clave(p.ean,p.nombre);if(a.indexOf(k)<0)a.push(k)});try{localStorage.setItem('ac_alta',JSON.stringify(a))}catch(e){}return a}
 function lleno(ean,nom){if(PRO||S.demo)return false;var a=altas();return a.indexOf(clave(ean,nom))<0&&a.length>=LIM}
 function pideClave(){sheet('Versión gratuita','<p>La versión gratuita admite '+LIM+' productos distintos. Borrar uno no libera hueco. Para añadir más necesitas una clave. Tras pagar, recibirás tu clave en el correo de tu PayPal.</p>'+campo('k-c','Clave','')+'<div class="row"><button class="btn p w" data-a="activar">Activar</button><a class="btn w" target="_blank" rel="noopener noreferrer" href="https://www.paypal.com/ncp/payment/TDCNKR2MPPW82">Pagar con PayPal</a></div>')}
+function avisoGratis(){return PRO?'':'<div class="banner">Añade hasta '+LIM+' productos de forma gratuita para ver cómo quedaría en tu tienda.</div>'}
 function corta(f){return f.slice(8,10)+'/'+f.slice(5,7)}
 
 /* ---------- cálculo ---------- */
@@ -264,7 +265,7 @@ function campo(id,l,val,extra){return '<div><label for="'+id+'">'+l+'</label><in
 var N='type="text" inputmode="decimal"';
 function formProd(p,ean){
  var n=!p;p=p||{nombre:'',ean:ean||'',cat:'',proveedor:'',coste:'',pvp:'',plazo:null,vs:null};
- sheet(n?'Nuevo producto':'Editar producto',campo('f-nombre','Nombre *',p.nombre)+'<div class="note" id="f-av"></div>'+
+ sheet(n?'Nuevo producto':'Editar producto',(n?avisoGratis():'')+campo('f-nombre','Nombre *',p.nombre)+'<div class="note" id="f-av"></div>'+
   '<label for="f-ean">Código de barras *</label><div class="search" style="margin:0"><input id="f-ean" inputmode="numeric" value="'+esc(p.ean)+'"><button class="ib" data-a="scanean" aria-label="Escanear">'+ic('scan')+'</button></div>'+
   '<div class="two">'+selCat('f-cat',p.cat)+selProv('f-prov',p.proveedor)+campo('f-coste','Precio de coste (€) *',p.coste,N)+campo('f-pvp','Precio de venta (€) *',p.pvp||'',N)+campo('f-vs','Vendes por semana (uds) *',p.vs,N)+campo('f-plazo','Plazo proveedor (días) *',p.plazo!=null?p.plazo:S.plazo,N)+'</div>'+chips('f-vs')+
   (n?'<div class="two">'+campo('f-stock','Unidades que tienes *','',N)+campo('f-cad','Fecha de caducidad *','','type="date"')+'</div>'+nc('f-nc')+campo('f-lote','Lote',''):'')+
@@ -361,7 +362,7 @@ function leido(code){
  var p=porEan(code),sinF=p?p.lotes.reduce(function(a,l){return a+(l.cad?0:l.n)},0):0;
  var u=S.productos[S.productos.length-1]||{},lote=g?g.lote:'',cad=g&&g.cad?g.cad:fechaLote(p,lote);
  $('#rz').innerHTML='<div class="card"><b>'+(p?esc(p.nombre):'Producto nuevo')+'</b>'+(p?' <span class="pill amb">Ya está en tu lista</span>':'')+'<div class="note">'+esc(code)+(p?' · tienes '+stock(p):'')+'</div>'+
-  (p?'':campo('rz-nom','Nombre *','')+'<div class="note" id="rz-av"></div><div class="two">'+selCat('rz-cat','')+selProv('rz-prov',u.proveedor||'')+campo('rz-coste','Coste (€) *','',N)+campo('rz-pvp','Venta (€) *','',N)+'</div>'+campo('rz-vs','Vendes por semana *','',N)+chips('rz-vs'))+
+  (p?'':avisoGratis()+campo('rz-nom','Nombre *','')+'<div class="note" id="rz-av"></div><div class="two">'+selCat('rz-cat','')+selProv('rz-prov',u.proveedor||'')+campo('rz-coste','Coste (€) *','',N)+campo('rz-pvp','Venta (€) *','',N)+'</div>'+campo('rz-vs','Vendes por semana *','',N)+chips('rz-vs'))+
   '<div class="two">'+campo('rz-u','Unidades *','1',N)+campo('rz-c','Fecha de caducidad *',cad,'type="date"')+'</div>'+nc('rz-nc')+campo('rz-l','Lote',lote)+
   (sinF?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rz-ya" style="width:auto" checked>Ya estaban contadas: solo poner la fecha ('+sinF+' sin fecha)</label>':'')+
   '<div class="row"><button class="btn p" data-a="rzok" style="flex:1">Guardar y siguiente</button><button class="btn" data-a="rzno">Saltar</button></div></div>';
