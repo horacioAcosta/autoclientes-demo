@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controle caducidades desde el móvil — AutoClientes.ai</title>
+<meta name="description" content="App para tiendas de alimentación y droguería: vea qué caduca y qué se queda parado. Gratis hasta 15 productos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg: #0a0a1a; --surface: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.08); --teal: #0EA5A0; --gold: #C9A84C; --muted: rgba(255,255,255,0.55); }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: white; line-height: 1.6; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 64px; }
+
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+  .logo img { width: 44px; height: 44px; border-radius: 10px; }
+  .logo-text { font-size: 18px; font-weight: 700; }
+  .logo-sub { font-size: 12px; color: rgba(255,255,255,0.4); }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--teal); border: 1px solid rgba(14,165,160,.35); background: rgba(14,165,160,.1); padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; }
+  h1 { font-size: 2rem; font-weight: 700; line-height: 1.25; margin-bottom: 14px; }
+  h1 span { color: var(--teal); }
+  .lead { color: var(--muted); font-size: 1.02rem; margin-bottom: 36px; }
+
+  h2 { font-size: 1.1rem; font-weight: 700; margin: 40px 0 14px; }
+  .box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+  .box ul { list-style: none; }
+  .box li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .93rem; display: flex; gap: 10px; }
+  .box li:last-child { border-bottom: none; }
+  .box li::before { content: "✓"; color: var(--teal); flex-shrink: 0; }
+
+  .steps { display: grid; gap: 12px; }
+  .step { display: flex; gap: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
+  .num { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--teal); color: var(--teal); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; }
+  .step h3 { font-size: .95rem; margin-bottom: 2px; }
+  .step p { font-size: .85rem; color: var(--muted); }
+
+  .offer { border-color: rgba(201,168,76,.35); background: rgba(201,168,76,.06); }
+  .offer strong { color: var(--gold); }
+  .offer p { font-size: .93rem; margin-bottom: 8px; }
+  .offer p:last-child { margin-bottom: 0; color: var(--muted); font-size: .85rem; }
+
+  .cta { text-align: center; margin-top: 44px; }
+  .btn.app { background: var(--teal); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: #25D366; color: white; padding: 14px 30px; border-radius: 100px; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .alt { margin-top: 14px; font-size: .88rem; color: var(--muted); }
+  .alt a { color: white; }
+  .note { margin-top: 10px; font-size: .78rem; color: rgba(255,255,255,0.4); }
+
+  .footer { margin-top: 56px; font-size: 12px; color: rgba(255,255,255,0.3); text-align: center; }
+  .footer a { color: rgba(255,255,255,0.45); }
+  @media (max-width: 560px) { h1 { font-size: 1.6rem; } }
+  #chat-log { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .m { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .m.ia { align-self: flex-start; background: rgba(255,255,255,0.07); }
+  .m.yo { align-self: flex-end; background: var(--teal); }
+  #chat-form { display: flex; gap: 8px; }
+  #chat-txt { flex: 1; min-width: 0; background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 100px; color: white; padding: 11px 16px; font: inherit; font-size: 16px; }
+  #chat-form button { background: var(--teal); color: white; border: 0; border-radius: 100px; padding: 0 20px; font: inherit; font-weight: 600; cursor: pointer; }
+  #chat-form button:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="logo">
+    <img src="/canal-ia-logo.png" alt="canal.IA">
+    <div>
+      <div class="logo-text">AutoClientes.ai</div>
+      <div class="logo-sub">by canal.IA</div>
+    </div>
+  </div>
+
+  <span class="badge">TIENDAS DE ALIMENTACIÓN Y DROGUERÍA</span>
+  <h1>Vea lo que <span>va a caducar</span> antes de que sea merma</h1>
+  <p class="lead">Una app para controlar las fechas y el stock de su tienda desde el móvil o la tablet. Gratis hasta 15 productos.</p>
+
+  <p><a class="btn app" href="/inventario.html">📲 Probar la app gratis</a></p>
+  <p class="note">Sin registro. Se abre en el navegador.</p>
+
+  <h2>Qué hace</h2>
+  <div class="box">
+    <ul>
+      <li>Muestra en rojo lo que caduca pronto.</li>
+      <li>Orienta sobre cuánto rebajar antes de tener que tirarlo.</li>
+      <li>Ayuda a ver el producto parado y a preparar los pedidos.</li>
+      <li>Su inventario se guarda en su dispositivo: no lo recibo.</li>
+    </ul>
+  </div>
+
+  <h2>Cómo empezar</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div><h3>Abra la app</h3><p>En el móvil o la tablet de la tienda.</p></div></div>
+    <div class="step"><div class="num">2</div><div><h3>Anote sus productos</h3><p>Con las unidades y la fecha de caducidad.</p></div></div>
+    <div class="step"><div class="num">3</div><div><h3>Actúe a tiempo</h3><p>Rebaje, mueva o deje de pedir lo que no sale.</p></div></div>
+  </div>
+
+  <h2>¿Quiere que lo revise yo?</h2>
+  <div class="box offer">
+    <p><strong>Auditoría de inventario a distancia:</strong> me envía un listado del TPV o un Excel y le devuelvo por escrito qué está parado, qué caduca y qué conviene pedir.</p>
+    <p>Bajo consulta.</p>
+  </div>
+
+  <h2>Pregunte a nuestra IA</h2>
+  <div class="box">
+    <div id="chat-log" aria-live="polite"><div class="m ia">Hola, soy Catalina, asistente de inteligencia artificial de AutoClientes.ai. ¿Qué quiere saber?</div></div>
+    <form id="chat-form">
+      <input id="chat-txt" maxlength="500" autocomplete="off" placeholder="Escriba su pregunta" aria-label="Su pregunta">
+      <button type="submit">Enviar</button>
+    </form>
+    <p class="note">Es una IA y puede equivocarse. No escriba datos personales de sus clientes. <a href="/privacidad-pymes.html" style="color:inherit">Privacidad</a></p>
+  </div>
+
+  <h2>Quién está detrás</h2>
+  <div class="box">
+    <p style="font-size:.93rem;"><strong>Horacio Acosta</strong>, creador de AutoClientes.ai, en Mallorca. Experiencia real en gestión de inventario en droguería y alimentación.</p>
+  </div>
+
+  <div class="cta">
+    <a class="btn" target="_blank" rel="noopener"
+       href="https://wa.me/34711584462?text=Hola%2C%20tengo%20una%20tienda%20y%20quiero%20informaci%C3%B3n%20sobre%20AutoClientes">
+      💬 Escribir por WhatsApp
+    </a>
+    <p class="alt">o por email: <a href="mailto:contacto@canal-ia.com?subject=Informaci%C3%B3n%20sobre%20AutoClientes">contacto@canal-ia.com</a></p>
+    <p class="note">Por WhatsApp responde Catalina, una asistente de inteligencia artificial. Después le contesto yo.</p>
+  </div>
+
+  <div class="footer">autoclientes.canal-ia.com · by canal.IA · <a href="/privacidad-pymes.html">Privacidad</a></div>
+</div>
+<script>
+(function () {
+  var log = document.getElementById('chat-log'), form = document.getElementById('chat-form');
+  var inp = document.getElementById('chat-txt'), btn = form.querySelector('button');
+  var sid = 'web-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  function add(t, c) { var d = document.createElement('div'); d.className = 'm ' + c; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = inp.value.trim();
+    if (!t || btn.disabled) return;
+    add(t, 'yo'); inp.value = ''; btn.disabled = true;
+    var w = add('Escribiendo…', 'ia');
+    var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 25000);
+    fetch('https://webhook.canal-ia.com/catalina/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensaje: t, session_id: sid }), signal: ctl.signal })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) { if (!d.respuesta) throw 0; w.textContent = d.respuesta; })
+      .catch(function () { w.textContent = 'Ahora no puedo responder. Escríbame a contacto@canal-ia.com o por WhatsApp.'; })
+      .finally(function () { clearTimeout(to); btn.disabled = false; log.scrollTop = log.scrollHeight; });
+  });
+})();
+</script>
+</body>
+</html>
